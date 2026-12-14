@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`fifthPlaceMatch` / `seventhPlaceMatch`** for `generateDoubleElimination`,
+  each optional: the two players tied 5th (or 7th) meet once more. The matches
+  are returned with the new `bracketType: 'placement'` and a `place` of 5 or 7.
+
 ## [2.1.0] - 2026-09-19
 
 ### Added

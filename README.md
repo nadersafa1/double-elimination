@@ -257,6 +257,8 @@ the bracket size is the next power of two at or above the participant count.
 | ------------------------------ | ------------------------------- | ---------- | ------------------------------------------------------------------------ |
 | `grandFinal`                   | `'none' \| 'single' \| 'reset'` | `'none'`   | Whether the bracket winners meet, and whether a bracket reset can follow |
 | `losersStartRoundsBeforeFinal` | `number`                        | all rounds | Start the losers bracket later, eliminating early losers outright        |
+| `fifthPlaceMatch`              | `boolean`                       | `false`    | Adds a 5th/6th place match (`bracketType: 'placement'`, `place: 5`)      |
+| `seventhPlaceMatch`            | `boolean`                       | `false`    | Adds a 7th/8th place match (`bracketType: 'placement'`, `place: 7`)      |
 
 See [Double Elimination](#double-elimination) for the structure it produces.
 
@@ -406,6 +408,17 @@ the two bracket winners meet:
 | Winners bracket final | → grand final | → losers final |
 | Losers bracket final  | → grand final | 3rd place      |
 | Grand final           | 1st place     | 2nd place      |
+
+Either way, `fifthPlaceMatch` and `seventhPlaceMatch` replay the two players
+knocked out together in the last two losers rounds of two matches. They need at
+least 5 participants and `losersStartRoundsBeforeFinal` of at least 2. A
+placement match that byes leave without two players is left out: 6 or 7 players get
+no 7th place match, and 5 players get neither.
+
+| Match             | Winner    | Loser     |
+| ----------------- | --------- | --------- |
+| 5th place match   | 5th place | 6th place |
+| 7th place match   | 7th place | 8th place |
 
 ### Match counts
 

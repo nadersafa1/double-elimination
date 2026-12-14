@@ -11,13 +11,14 @@ import { createLosersBracket } from './createLosersBracket.js'
 import { createGrandFinal } from './createGrandFinal.js'
 import { wireLoserRouting } from './wireLoserRouting.js'
 import { resolveByes } from './resolveByes.js'
+import { createPlacementMatches } from './createPlacementMatches.js'
 
 /**
  * Generates a double elimination tournament: every match, already wired
  * together, so a loss only eliminates a player the second time.
  *
  * Matches are returned winners bracket first, then losers bracket, then grand
- * final, each ordered by round and then by position.
+ * final, then placement matches, each ordered by round and then by position.
  */
 export const generateDoubleElimination = (
   options: DoubleEliminationOptions
@@ -32,7 +33,14 @@ export const generateDoubleElimination = (
     grandFinal,
   } = planBracket(options)
 
-  const { idFactory } = options
+  const { idFactory, fifthPlaceMatch = false, seventhPlaceMatch = false } =
+    options
+  if (
+    typeof fifthPlaceMatch !== 'boolean' ||
+    typeof seventhPlaceMatch !== 'boolean'
+  ) {
+    throw new Error('fifthPlaceMatch and seventhPlaceMatch must be booleans')
+  }
 
   const winnersMatches = createWinnersBracket(
     eventId,
@@ -67,14 +75,59 @@ export const generateDoubleElimination = (
     wireGrandFinal(winnersMatches, losersMatches, grandFinalMatches[0])
   }
 
+  const placementMatches = createPlacementMatches(
+    eventId,
+    losersMatches,
+    [...(fifthPlaceMatch ? [5] : []), ...(seventhPlaceMatch ? [7] : [])],
+    idFactory
+  )
+
   placeParticipants(winnersMatches, participants, bracketSize)
 
-  const allMatches = [...winnersMatches, ...losersMatches, ...grandFinalMatches]
+  const allMatches = [
+    ...winnersMatches,
+    ...losersMatches,
+    ...grandFinalMatches,
+    ...placementMatches,
+  ]
   assertUniqueIds(allMatches)
 
   resolveByes(allMatches)
 
-  return allMatches
+  return dropUncontestedPlacements(allMatches)
+}
+
+/**
+ * Byes can leave a placement match with fewer than two players able to reach
+ * it (with 6 players nobody finishes 7th), so it is dropped, along with any
+ * link into it, and the remaining placement matches are renumbered.
+ */
+const dropUncontestedPlacements = (
+  matches: TournamentMatch[]
+): TournamentMatch[] => {
+  const feedersOf = (id: string) => matches.filter((m) => m.loserTo === id)
+  const dropped = new Set(
+    matches
+      .filter((m) => m.bracketType === 'placement' && feedersOf(m.id).length < 2)
+      .map((m) => m.id)
+  )
+  if (dropped.size === 0) return matches
+
+  for (const match of matches) {
+    if (match.loserTo && dropped.has(match.loserTo)) {
+      match.loserTo = null
+      match.loserToSlot = null
+    }
+  }
+
+  const kept = matches.filter((m) => !dropped.has(m.id))
+  kept
+    .filter((m) => m.bracketType === 'placement')
+    .forEach((match, index) => {
+      match.bracketPosition = index
+      match.matchNumber = index + 1
+    })
+  return kept
 }
 
 /** Sends both bracket winners into the grand final. */

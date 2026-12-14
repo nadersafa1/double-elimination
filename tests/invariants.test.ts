@@ -59,6 +59,11 @@ describe.each(SIZES)('bracket invariants for %i participants', (count) => {
   it('is structurally well formed', () => {
     expectWellFormed(generate(count))
     if (count >= 3) expectWellFormed(generate(count, { grandFinal: 'reset' }))
+    if (count >= 5) {
+      const placements = { fifthPlaceMatch: true, seventhPlaceMatch: true }
+      expectWellFormed(generate(count, placements))
+      expectWellFormed(generate(count, { ...placements, grandFinal: 'reset' }))
+    }
   })
 
   it('places every participant exactly once', () => {
