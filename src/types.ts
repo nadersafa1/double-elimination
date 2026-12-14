@@ -14,10 +14,16 @@ export interface Participant {
 /**
  * Which part of the tournament a match belongs to.
  *
- * `grandFinal` appears only when the `grandFinal` option is enabled, and
+ * `grandFinal` appears only when the `grandFinal` option is enabled,
+ * `placement` only with `fifthPlaceMatch` / `seventhPlaceMatch`, and
  * `roundRobin` only in round robin tournaments.
  */
-export type MatchType = 'winners' | 'losers' | 'grandFinal' | 'roundRobin'
+export type MatchType =
+  | 'winners'
+  | 'losers'
+  | 'grandFinal'
+  | 'placement'
+  | 'roundRobin'
 
 /** @deprecated Renamed to {@link MatchType}. */
 export type BracketType = MatchType
@@ -47,6 +53,8 @@ export interface TournamentMatch {
   group: number | null
   /** 1-based leg. Above 1 only in a multi-leg round robin. */
   leg: number
+  /** Placement matches only: the place the winner takes (5 or 7). */
+  place?: number
 }
 
 /** @deprecated Renamed to {@link TournamentMatch}. */
@@ -101,6 +109,16 @@ export interface DoubleEliminationOptions extends BaseOptions {
    * loser drops into the losers final instead of being eliminated.
    */
   grandFinal?: GrandFinalFormat
+  /**
+   * Adds a match between the two players knocked out together in 5th–6th.
+   * Defaults to `false`. Returned with `bracketType: 'placement'`, `place: 5`.
+   *
+   * Requires at least 5 participants and `losersStartRoundsBeforeFinal` of at
+   * least 2, so that two losers bracket rounds of two matches exist.
+   */
+  fifthPlaceMatch?: boolean
+  /** As {@link fifthPlaceMatch}, for 7th–8th (`place: 7`). */
+  seventhPlaceMatch?: boolean
 }
 
 /** @deprecated Renamed to {@link DoubleEliminationOptions}. */
